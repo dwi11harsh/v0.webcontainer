@@ -4,13 +4,13 @@ mod process;
 mod types;
 mod watcher;
 
-use crate::fs::{FileSystem, VirtualFileSystem};
+use crate::fs::FileSystem;
 use crate::ports::PortMonitorJS;
 use crate::process::ProcessManagerJS;
-use crate::types::{WebContainerConfig, WebContainerError};
+
 use crate::watcher::FileWatcherJS;
 use wasm_bindgen::prelude::*;
-use wasm_bindgen_futures::spawn_local;
+
 
 #[wasm_bindgen]
 pub struct WebContainer {
@@ -51,7 +51,7 @@ impl WebContainer {
         let mut port_monitor = PortMonitorJS::new();
         port_monitor.start_monitoring()?;
 
-        let webcontainer = WebContainer::new(config)?;
+        let mut webcontainer = WebContainer::new(config)?;
         
         // Start port monitoring in the webcontainer
         webcontainer.port_monitor.start_monitoring()?;
@@ -97,10 +97,7 @@ impl WebContainer {
         let obj = js_sys::Object::new();
         
         // Add watchPaths method
-        let watch_paths_fn = js_sys::Function::new_no_args(&mut |args| {
-            // This would need to be properly implemented with async handling
-            // For now, we'll just return a no-op function
-        });
+        let watch_paths_fn = js_sys::Function::new_no_args("() => {}");
         
         js_sys::Reflect::set(&obj, &"watchPaths".into(), &watch_paths_fn).unwrap();
         

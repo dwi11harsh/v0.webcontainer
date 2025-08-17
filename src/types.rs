@@ -20,7 +20,7 @@ pub struct TerminalOptions {
     pub rows: u32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct ProcessInfo {
     pub pid: u32,
     pub input: WritableStream,
@@ -45,7 +45,7 @@ pub struct WatchOptions {
     pub include_content: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum WatchEventType {
     AddFile,
     Change,

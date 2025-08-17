@@ -44,45 +44,7 @@ web-sys = { version = "0.3", features = [
     "EventTarget",
     "CustomEvent",
     "AbortSignal",
-    "AbortController",
-    "Performance",
-    "PerformanceObserver",
-    "PerformanceEntry",
-    "PerformanceMark",
-    "PerformanceMeasure",
-    "PerformanceNavigationTiming",
-    "PerformanceResourceTiming",
-    "PerformancePaintTiming",
-    "PerformanceObserverEntryList",
-    "PerformanceTiming",
-    "PerformanceNavigation",
-    "PerformanceMemory",
-    "PerformanceEventTiming",
-    "PerformanceLongTaskTiming",
-    "PerformanceLayoutShift",
-    "PerformanceFirstInput",
-    "PerformanceLargestContentfulPaint",
-    "PerformanceElementTiming",
-    "PerformanceServerTiming",
-    "PerformanceObserverCallback",
-    "PerformanceObserverInit",
-    "PerformanceEntryList",
-    "PerformanceEntryFilterOptions",
-    "PerformanceEntryType",
-    "PerformanceEntryInit",
-    "PerformanceMarkOptions",
-    "PerformanceMeasureOptions",
-    "PerformanceObserverCallbackOptions",
-    "PerformanceObserverInitOptions",
-    "PerformanceObserverEntryListOptions",
-    "PerformanceEntryFilterOptions",
-    "PerformanceEntryType",
-    "PerformanceEntryInit",
-    "PerformanceMarkOptions",
-    "PerformanceMeasureOptions",
-    "PerformanceObserverCallbackOptions",
-    "PerformanceObserverInitOptions",
-    "PerformanceObserverEntryListOptions",
+    "AbortController"
 ] }
 
 # Async runtime
@@ -90,16 +52,13 @@ tokio = { version = "1.0", features = ["full"] }
 async-trait = "0.1"
 
 # File system operations
-tokio-fs = "0.1"
 walkdir = "2.4"
 notify = "6.1"
 
 # Process management
-tokio-process = "0.5"
 nix = "0.27"
 
 # Networking
-tokio-net = "0.1"
 hyper = { version = "1.0", features = ["full"] }
 hyper-util = { version = "0.1", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec"] }
@@ -123,8 +82,11 @@ futures = "0.3"
 pin-project = "1.1"
 
 # Virtual file system
-memfs = "0.1"
 tempfile = "3.8"
+
+# WebAssembly specific
+console_error_panic_hook = "0.1"
+tracing-wasm = "0.2"
 
 # Terminal emulation
 termion = "2.0"

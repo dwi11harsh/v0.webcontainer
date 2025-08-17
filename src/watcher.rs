@@ -1,14 +1,13 @@
 use crate::fs::VirtualFileSystem;
 use crate::types::{WatchEvent, WatchEventType, WatchOptions, WebContainerError};
 use futures::channel::mpsc;
-use futures::SinkExt;
+use futures::StreamExt;
 use notify::{Config, Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tokio::sync::broadcast;
 use wasm_bindgen::prelude::*;
-use web_sys::CustomEvent;
 
 pub struct FileWatcher {
     fs: VirtualFileSystem,
@@ -31,14 +30,14 @@ impl FileWatcher {
 
     pub async fn watch_paths(&mut self, options: WatchOptions) -> Result<(), WebContainerError> {
         // Create a temporary directory for watching
-        let temp_dir = tempfile::tempdir()
+        let _temp_dir = tempfile::tempdir()
             .map_err(|e| WebContainerError::FileSystemError(e.to_string()))?;
 
         // Set up the watcher
-        let (tx, mut rx) = mpsc::channel(100);
+        let (mut tx, mut rx) = mpsc::channel(100);
         let mut watcher = RecommendedWatcher::new(
             move |res: Result<Event, _>| {
-                let _ = tx.blocking_send(res);
+                let _ = tx.try_send(res);
             },
             Config::default(),
         ).map_err(|e| WebContainerError::FileSystemError(e.to_string()))?;
@@ -62,7 +61,7 @@ impl FileWatcher {
         let watched_paths = self.watched_paths.clone();
         let fs = self.fs.clone();
 
-        tokio::spawn(async move {
+        wasm_bindgen_futures::spawn_local(async move {
             while let Some(res) = rx.next().await {
                 match res {
                     Ok(event) => {
@@ -88,27 +87,22 @@ impl FileWatcher {
     ) -> Result<(), WebContainerError> {
         for path in &event.paths {
             // Check if this path should be watched based on include/exclude patterns
-            let should_watch = {
-                let watched_paths = watched_paths.lock().unwrap();
-                for (watched_path, options) in watched_paths.iter() {
-                    if path.starts_with(watched_path) {
-                        // Check include patterns
-                        let matches_include = options.include.is_empty() || 
-                            options.include.iter().any(|pattern| Self::matches_pattern(path, pattern));
-                        
-                        // Check exclude patterns
-                        let matches_exclude = options.exclude.iter().any(|pattern| Self::matches_pattern(path, pattern));
-                        
-                        if matches_include && !matches_exclude {
-                            return Self::create_and_send_event(event, path, options, event_sender, fs).await;
-                        }
+            let watched_paths = watched_paths.lock().unwrap();
+            for (watched_path, options) in watched_paths.iter() {
+                if path.starts_with(watched_path) {
+                    // Check include patterns
+                    let matches_include = options.include.is_empty() || 
+                        options.include.iter().any(|pattern| Self::matches_pattern(path, pattern));
+                    
+                    // Check exclude patterns
+                    let matches_exclude = options.exclude.iter().any(|pattern| Self::matches_pattern(path, pattern));
+                    
+                    if matches_include && !matches_exclude {
+                        let options_clone = options.clone();
+                        drop(watched_paths); // Drop the mutex guard before the await
+                        return Self::create_and_send_event(event, path, &options_clone, event_sender, fs).await;
                     }
                 }
-                false
-            };
-
-            if !should_watch {
-                continue;
             }
         }
 
@@ -195,7 +189,7 @@ pub struct FileWatcherJS {
 impl FileWatcherJS {
     #[wasm_bindgen(constructor)]
     pub fn new(fs: &crate::fs::FileSystem) -> Self {
-        let inner = FileWatcher::new(fs.inner.clone());
+        let inner = FileWatcher::new(fs.get_inner());
         let event_target = web_sys::EventTarget::new().unwrap();
         
         Self {
@@ -244,18 +238,18 @@ impl FileWatcherJS {
     }
 
     #[wasm_bindgen]
-    pub fn add_event_listener(&self, event_type: &str, callback: js_sys::Function) {
-        let event_target = self.event_target.clone();
+    pub fn add_event_listener(&self, _event_type: &str, callback: js_sys::Function) {
+        let _event_target = self.event_target.clone();
         let callback = callback.clone();
         
         // Spawn a task to listen for events and call the JavaScript callback
         let mut receiver = self.inner.subscribe();
-        tokio::spawn(async move {
+        wasm_bindgen_futures::spawn_local(async move {
             while let Ok(event) = receiver.recv().await {
                 let event_obj = js_sys::Object::new();
                 
                 // Set event properties
-                js_sys::Reflect::set(&event_obj, &"type".into(), &event.event_type.to_string().into()).unwrap();
+                js_sys::Reflect::set(&event_obj, &"type".into(), &format!("{:?}", event.event_type).into()).unwrap();
                 js_sys::Reflect::set(&event_obj, &"path".into(), &event.path.into()).unwrap();
                 
                 if let Some(buffer) = event.buffer {
@@ -265,7 +259,7 @@ impl FileWatcherJS {
                 }
                 
                 // Call the JavaScript callback
-                let _ = callback.call1(&js_sys::undefined(), &event_obj);
+                let _ = callback.call1(&JsValue::undefined(), &event_obj);
             }
         });
     }

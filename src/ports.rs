@@ -1,8 +1,7 @@
 use crate::types::{PortEvent, PortEventType, WebContainerError};
-use futures::channel::mpsc;
-use futures::SinkExt;
+
 use std::collections::HashMap;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use tokio::net::TcpSocket;
 use tokio::sync::broadcast;
@@ -42,15 +41,26 @@ impl PortMonitor {
             loop {
                 interval.tick().await;
                 
-                let mut ports = active_ports.lock().unwrap();
+                // Collect ports to check
+                let ports_to_check: Vec<(u16, PortInfo)> = {
+                    let ports = active_ports.lock().unwrap();
+                    ports.iter().map(|(port, info)| (*port, info.clone())).collect()
+                };
+                
                 let mut updated_ports = Vec::new();
 
-                for (port, port_info) in ports.iter_mut() {
-                    let is_open = Self::check_port_open(*port).await;
+                for (port, mut port_info) in ports_to_check {
+                    let is_open = Self::check_port_open(port).await;
                     
                     if is_open != port_info.is_open {
                         port_info.is_open = is_open;
-                        updated_ports.push((*port, port_info.clone()));
+                        updated_ports.push((port, port_info.clone()));
+                        
+                        // Update the stored port info
+                        let mut ports = active_ports.lock().unwrap();
+                        if let Some(stored_info) = ports.get_mut(&port) {
+                            stored_info.is_open = is_open;
+                        }
                     }
                 }
 
@@ -170,7 +180,7 @@ impl PortMonitorJS {
             let callback = callback.clone();
             let mut receiver = self.inner.subscribe();
             
-            tokio::spawn(async move {
+            wasm_bindgen_futures::spawn_local(async move {
                 while let Ok(event) = receiver.recv().await {
                     let event_type_str = match event.event_type {
                         PortEventType::Open => "open",
@@ -179,7 +189,7 @@ impl PortMonitorJS {
                     
                     // Call the JavaScript callback with port, type, and url
                     let _ = callback.call3(
-                        &js_sys::undefined(),
+                        &JsValue::undefined(),
                         &(event.port as f64).into(),
                         &event_type_str.into(),
                         &event.url.unwrap_or_default().into(),
