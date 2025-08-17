@@ -1,0 +1,134 @@
+[package]
+name = "rust-webcontainer"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# WebAssembly bindings
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "console",
+    "WebSocket",
+    "MessageEvent",
+    "CloseEvent",
+    "BinaryType",
+    "Blob",
+    "File",
+    "FileReader",
+    "ReadableStream",
+    "WritableStream",
+    "TransformStream",
+    "Response",
+    "Request",
+    "RequestInit",
+    "RequestMode",
+    "Headers",
+    "WorkerGlobalScope",
+    "Worker",
+    "MessagePort",
+    "DedicatedWorkerGlobalScope",
+    "SharedWorkerGlobalScope",
+    "ServiceWorkerGlobalScope",
+    "Window",
+    "Document",
+    "Element",
+    "Node",
+    "NodeList",
+    "HtmlElement",
+    "Event",
+    "EventTarget",
+    "CustomEvent",
+    "AbortSignal",
+    "AbortController",
+    "Performance",
+    "PerformanceObserver",
+    "PerformanceEntry",
+    "PerformanceMark",
+    "PerformanceMeasure",
+    "PerformanceNavigationTiming",
+    "PerformanceResourceTiming",
+    "PerformancePaintTiming",
+    "PerformanceObserverEntryList",
+    "PerformanceTiming",
+    "PerformanceNavigation",
+    "PerformanceMemory",
+    "PerformanceEventTiming",
+    "PerformanceLongTaskTiming",
+    "PerformanceLayoutShift",
+    "PerformanceFirstInput",
+    "PerformanceLargestContentfulPaint",
+    "PerformanceElementTiming",
+    "PerformanceServerTiming",
+    "PerformanceObserverCallback",
+    "PerformanceObserverInit",
+    "PerformanceEntryList",
+    "PerformanceEntryFilterOptions",
+    "PerformanceEntryType",
+    "PerformanceEntryInit",
+    "PerformanceMarkOptions",
+    "PerformanceMeasureOptions",
+    "PerformanceObserverCallbackOptions",
+    "PerformanceObserverInitOptions",
+    "PerformanceObserverEntryListOptions",
+    "PerformanceEntryFilterOptions",
+    "PerformanceEntryType",
+    "PerformanceEntryInit",
+    "PerformanceMarkOptions",
+    "PerformanceMeasureOptions",
+    "PerformanceObserverCallbackOptions",
+    "PerformanceObserverInitOptions",
+    "PerformanceObserverEntryListOptions",
+] }
+
+# Async runtime
+tokio = { version = "1.0", features = ["full"] }
+async-trait = "0.1"
+
+# File system operations
+tokio-fs = "0.1"
+walkdir = "2.4"
+notify = "6.1"
+
+# Process management
+tokio-process = "0.5"
+nix = "0.27"
+
+# Networking
+tokio-net = "0.1"
+hyper = { version = "1.0", features = ["full"] }
+hyper-util = { version = "0.1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["codec"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# Utilities
+uuid = { version = "1.0", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+futures = "0.3"
+pin-project = "1.1"
+
+# Virtual file system
+memfs = "0.1"
+tempfile = "3.8"
+
+# Terminal emulation
+termion = "2.0"
+crossterm = "0.27"
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
