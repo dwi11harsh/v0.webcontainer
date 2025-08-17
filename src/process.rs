@@ -1,3 +1,5 @@
+#![allow(unused)]
+
 use crate::types::{ProcessInfo, ProcessResizeOptions, SpawnOptions, TerminalOptions, WebContainerError};
 use futures::channel::mpsc;
 use futures::{SinkExt, StreamExt};

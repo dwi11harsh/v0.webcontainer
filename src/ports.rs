@@ -1,3 +1,6 @@
+#![allow(private_interfaces)]
+#![allow(unused)]
+
 use crate::types::{PortEvent, PortEventType, WebContainerError};
 
 use std::collections::HashMap;
